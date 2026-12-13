@@ -732,11 +732,22 @@ end
 HomeScreenWidget.onSetRotationMode = HomeScreenWidget.scheduleRelayout
 HomeScreenWidget.onScreenResize = HomeScreenWidget.scheduleRelayout
 
--- Back from History/Collections/a dialog: refresh covers order and progress
+-- Device going to sleep: don't keep a per-minute clock timer around.
+function HomeScreenWidget:onSuspend()
+    if self.clock_task then
+        UIManager:unschedule(self.clock_task)
+        self.clock_task = nil
+    end
+end
+
+-- Device woke up: refresh clock/battery once, then resume the per-minute tick.
 function HomeScreenWidget:onResume()
     if not self.closed then
         UIManager:scheduleIn(0.5, function()
-            if not self.closed then self:updateStatusBar() end
+            if not self.closed then
+                self:updateStatusBar()
+                self:startBackgroundTasks()
+            end
         end)
     end
 end

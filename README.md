@@ -16,7 +16,9 @@ actually reading, not a file list.
   statistics* plugin) and Settings.
 - **Reading progress:** a thin bar at the bottom of each cover.
 - **Status line:** clock and battery level.
-- **Shows up automatically** at startup and/or after closing a book. Both can be turned off.
+- **Shows up automatically** at startup. Closing a book returns to the file manager (you can switch on showing the
+  home screen after closing a book instead).
+- **Home icon in the file manager's top menu bar** (next to the "open last book" icon) opens the home screen.
 - **Gesture action** "Open home screen", which works in the file manager and inside a book.
 - **Localized UI:** English, Russian and Ukrainian, following the language selected in KOReader. Other languages
   fall back to English.
@@ -42,6 +44,7 @@ actually reading, not a file list.
 - **Long-press** a cover for more options: Open, Book information, Show in Library, Reload cover.
 - **Tap or swipe down at the top of the screen** (top 1/8, even over a cover) to open the KOReader menu, as in the file manager and the reader.
 - **Back** or **Library** closes the home screen and returns to the file manager.
+- **Home icon** (⌂) in the file manager's top menu bar opens the home screen again.
 
 ### Settings
 
@@ -50,7 +53,7 @@ To change the settings, open the file manager menu, go to the main (☰) tab and
 | Option                         | Default |
 |--------------------------------|---------|
 | Show at startup                | on      |
-| Show after closing a book      | on      |
+| Show after closing a book      | off     |
 | Show clock and battery         | on      |
 | Show reading progress          | on      |
 | Fill tiles with covers (crop)  | on (when off, the whole cover fits inside the tile) |
@@ -75,7 +78,14 @@ cover looks outdated.
 
 - The screen is designed for touch devices. On devices without a touch screen it can only be closed with the Back
   button.
-- If KOReader is set to *Start with: last file*, the home screen appears only after you close that book.
+- If KOReader is set to *Start with: last file*, the home screen doesn't appear until you open it from the top menu
+  icon or with a gesture.
+
+## Changelog
+
+- **1.2.0**: closing a book now returns to the file manager by default; new home icon in the file manager's top
+  menu bar; the clock timer is paused while the device sleeps.
+- **1.1.0**: open the KOReader menu from the top of the home screen.
 
 ## Contributing
 

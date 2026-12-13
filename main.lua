@@ -18,9 +18,13 @@ local HomeScreenWidget = require("homescreen_widget")
 local T = require("homescreen_l10n")
 
 local SETTINGS_KEY = "homescreen"
+-- Id of our icon in the file manager's top menu bar.
+local TAB_ID = "homescreen_tab"
 local DEFAULTS = {
     show_on_startup = true,
-    show_on_book_close = true,
+    -- Closing a book returns to the file manager; the home screen is one tap away
+    -- (top menu icon or gesture).
+    show_on_book_close = false,
     show_progress = true,
     show_status_bar = true,
     crop_covers = true,
@@ -113,7 +117,41 @@ function HomeScreen:onCloseWidget()
     end
 end
 
+-- Put a "home screen" icon into the file manager's top menu bar, next to the
+-- "open last book" one. The order table is cached by require(), and this runs
+-- for every new FileManager instance, so the insertion must be idempotent.
+function HomeScreen:addMenuTab(menu_items)
+    local order = require("ui/elements/filemanager_menu_order")
+    local buttons = order["KOMenu:menu_buttons"]
+    if not buttons then return end
+    local present = false
+    for _, id in ipairs(buttons) do
+        if id == TAB_ID then present = true break end
+    end
+    if not present then
+        local pos = #buttons + 1
+        for i, id in ipairs(buttons) do
+            if id == "reader" then pos = i break end
+        end
+        table.insert(buttons, pos, TAB_ID)
+    end
+    order[TAB_ID] = order[TAB_ID] or {}
+    menu_items[TAB_ID] = {
+        icon = "home",
+        remember = false,
+        callback = function()
+            if self.ui.menu and self.ui.menu.onCloseFileManagerMenu then
+                self.ui.menu:onCloseFileManagerMenu()
+            end
+            self:onShowHomeScreen()
+        end,
+    }
+end
+
 function HomeScreen:addToMainMenu(menu_items)
+    if not self.ui.document then
+        self:addMenuTab(menu_items)
+    end
     local function toggle(key, text_key, separator)
         return {
             text = T(text_key),
