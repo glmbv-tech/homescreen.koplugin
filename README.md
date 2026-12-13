@@ -78,6 +78,8 @@ cover looks outdated.
 
 - The screen is designed for touch devices. On devices without a touch screen it can only be closed with the Back
   button.
+- If you use a custom `settings/filemanager_menu_order.lua` that redefines `KOMenu:menu_buttons`, add
+  `"homescreen_tab"` to that list to get the home icon.
 - If KOReader is set to *Start with: last file*, the home screen doesn't appear until you open it from the top menu
   icon or with a gesture.
 

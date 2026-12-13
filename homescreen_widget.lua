@@ -537,6 +537,10 @@ function HomeScreenWidget:stopBackgroundTasks()
         UIManager:unschedule(self.clock_task)
         self.clock_task = nil
     end
+    if self.resume_task then
+        UIManager:unschedule(self.resume_task)
+        self.resume_task = nil
+    end
 end
 
 function HomeScreenWidget:updateStatusBar()
@@ -734,6 +738,10 @@ HomeScreenWidget.onScreenResize = HomeScreenWidget.scheduleRelayout
 
 -- Device going to sleep: don't keep a per-minute clock timer around.
 function HomeScreenWidget:onSuspend()
+    if self.resume_task then
+        UIManager:unschedule(self.resume_task)
+        self.resume_task = nil
+    end
     if self.clock_task then
         UIManager:unschedule(self.clock_task)
         self.clock_task = nil
@@ -742,14 +750,16 @@ end
 
 -- Device woke up: refresh clock/battery once, then resume the per-minute tick.
 function HomeScreenWidget:onResume()
-    if not self.closed then
-        UIManager:scheduleIn(0.5, function()
-            if not self.closed then
-                self:updateStatusBar()
-                self:startBackgroundTasks()
-            end
-        end)
+    if self.closed then return end
+    if self.resume_task then UIManager:unschedule(self.resume_task) end
+    self.resume_task = function()
+        self.resume_task = nil
+        if not self.closed then
+            self:updateStatusBar()
+            self:startBackgroundTasks()
+        end
     end
+    UIManager:scheduleIn(0.5, self.resume_task)
 end
 
 function HomeScreenWidget:onBookMetadataChanged()
